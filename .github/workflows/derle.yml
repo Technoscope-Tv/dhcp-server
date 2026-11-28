@@ -1,0 +1,53 @@
+# Her "v" ile başlayan etikette (ör. v1.19) Windows'ta derler, zip'ler ve GitHub sürümünü yayınlar.
+# main dalına her gönderimde sadece deneme derlemesi yapar (yayınlamaz).
+name: Derle ve yayınla
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  derle:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Exe'yi derle
+        shell: pwsh
+        run: |
+          $ad = "Technoscope_DHCP_Sunucusu"
+          $kaynak = "DhcpSunucu.cs"
+          if ("${{ github.ref_type }}" -eq "tag") { $v = "${{ github.ref_name }}" } else { $v = "deneme" }
+          if ($v -ne "deneme") {
+            $no = $v.TrimStart('v')
+            if (-not (Select-String -Path $kaynak -SimpleMatch "AssemblyVersion(`"$no.")) { throw "Kaynak koddaki AssemblyVersion $no değil" }
+          }
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $csc = & $vswhere -latest -products * -find "MSBuild\**\Bin\Roslyn\csc.exe" | Select-Object -First 1
+          if (-not $csc) { throw "csc.exe bulunamadı" }
+          $fw = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319"
+          $exe = "${ad}_$v.exe"
+          & $csc /nologo /target:winexe /platform:anycpu /optimize+ /langversion:7.3 /codepage:65001 `
+            /lib:$fw /r:System.dll /r:System.Core.dll /r:System.Drawing.dll /r:System.Windows.Forms.dll /r:System.IO.Compression.dll `
+            /win32icon:app.ico /resource:logo_small.png,logo.png /resource:oui.gz,oui.gz /out:$exe $kaynak
+          if ($LASTEXITCODE -ne 0) { throw "Derleme başarısız" }
+          New-Item -ItemType Directory -Force cikti | Out-Null
+          Copy-Item $exe cikti/
+          Copy-Item $kaynak "cikti/${ad}_${v}_kaynak.cs"
+          Compress-Archive -Path cikti/* -DestinationPath "${ad}_$v.zip" -Force
+          "ZIP=${ad}_$v.zip" >> $env:GITHUB_ENV
+          "SURUM=$v" >> $env:GITHUB_ENV
+      - uses: actions/upload-artifact@v4
+        with:
+          name: derleme
+          path: "*.zip"
+      - name: Sürümü yayınla
+        if: github.ref_type == 'tag'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $notlar = "surum-notlari/$env:SURUM.md"
+          if (-not (Test-Path $notlar)) { "Technoscope DHCP Sunucusu $env:SURUM" | Out-File -Encoding utf8 $notlar }
+          gh release create $env:SURUM $env:ZIP --title "Technoscope DHCP Sunucusu $($env:SURUM.TrimStart('v'))" --notes-file $notlar
