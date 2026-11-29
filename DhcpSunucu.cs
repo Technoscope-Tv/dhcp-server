@@ -25,7 +25,7 @@ using System.Windows.Forms;
 [assembly: AssemblyCompany("Kamil Özgen · Technoscope")]
 [assembly: AssemblyCopyright("© 2026 Kamil Özgen · Technoscope")]
 [assembly: AssemblyDescription("Dante ve ses ağları için DHCP sunucusu")]
-[assembly: AssemblyVersion("1.2.0.0")]
+[assembly: AssemblyVersion("1.3.0.0")]
 [assembly: AssemblyFileVersion("1.2.0.0")]
 
 namespace Technoscope
@@ -591,7 +591,31 @@ namespace Technoscope
         }
 
         void Yaz(string s) { var h = Log; if (h != null) h(s); }
-        void Bildir() { var h = Degisti; if (h != null) h(); }
+        void Bildir() { KiralariPaylas(); var h = Degisti; if (h != null) h(); }
+
+        // Kiraları Technoscope DNS Sunucusu için ortak dosyaya yaz (DNS bu isimleri kendiliğinden ekler)
+        public static string KiraDosyasi = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "Technoscope", "DhcpKiralar.txt");
+        static readonly List<DhcpSunucu> calisanlar = new List<DhcpSunucu>();
+        static readonly object dosyaKilit = new object();
+        static void KiralariPaylas()
+        {
+            try
+            {
+                List<DhcpKira> hepsi;
+                lock (calisanlar) hepsi = calisanlar.SelectMany(x => x.Kiralar()).ToList();
+                var l = new List<string> { "# Technoscope DHCP Sunucusu · ip|mac|ad|bitis · Technoscope DNS Sunucusu okur" };
+                foreach (var k in hepsi)
+                    l.Add(k.Ip + "|" + k.Mac + "|" + (k.Ad ?? "").Replace("|", " ") + "|" + (k.Bitis == DateTime.MaxValue ? "suresiz" : k.Bitis.ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ", System.Globalization.CultureInfo.InvariantCulture)));
+                lock (dosyaKilit)
+                {
+                    Directory.CreateDirectory(Path.GetDirectoryName(KiraDosyasi));
+                    string gecici = KiraDosyasi + ".tmp";
+                    File.WriteAllLines(gecici, l, new UTF8Encoding(false));
+                    if (File.Exists(KiraDosyasi)) File.Replace(gecici, KiraDosyasi, null); else File.Move(gecici, KiraDosyasi);
+                }
+            }
+            catch { }
+        }
 
         public void Baslat()
         {
@@ -600,6 +624,8 @@ namespace Technoscope
             try { sock.Client.IOControl(-1744830452, new byte[] { 0 }, null); } catch { } // Windows: ICMP hatası okumayı bozmasın
             sock.Client.Bind(new IPEndPoint(HerYeriDinle ? IPAddress.Any : Sunucu, 67));
             calisiyor = true;
+            lock (calisanlar) calisanlar.Add(this);
+            KiralariPaylas();
             new Thread(Dongu) { IsBackground = true }.Start();
             try
             {
@@ -617,6 +643,8 @@ namespace Technoscope
             calisiyor = false;
             try { if (sock != null) sock.Close(); } catch { }
             try { if (kontrol != null) kontrol.Close(); } catch { }
+            lock (calisanlar) calisanlar.Remove(this);
+            KiralariPaylas();
         }
 
         void Dongu()

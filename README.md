@@ -19,6 +19,7 @@ Windows bilgisayarınızı küçük bir DHCP sunucusuna çevirir: seçtiğiniz a
 - **Adres alan cihazlar listesi:** IP, cihaz adı, üretici (Audinate, Yamaha, Shure…), MAC. Excel'e aktarılabilir.
 - **Güvenlik kilitleri:** Ağda başka bir DHCP sunucusu varsa başlamaz, çalışırken fark ederse kendini durdurur. Statik IP'li cihazların adreslerini dağıtmaz. Program kapanınca durur.
 - **Türkçe, English, Deutsch** · koyu / açık tema
+- **DNS Sunucusu ile birlikte:** adres alan cihazların isimleri [Technoscope DNS Sunucusu](https://github.com/Technoscope-Tv/dns-sunucusu)'na kendiliğinden eklenir (`kamera5.yayin`)
 
 > **Önemli:** Şirket ağında ya da modem/router bulunan bir ağda kullanmayın. Program bu durumda zaten çalışmayı reddeder.
 
@@ -42,6 +43,7 @@ Turns your Windows PC into a small DHCP server that hands out IP addresses to de
 - **Device list:** IP, device name, manufacturer, MAC; export to Excel
 - **Safety locks:** won't start if another DHCP server exists and stops itself if one appears; skips addresses used by static devices; stops when the program closes
 - **Türkçe, English, Deutsch** · dark / light theme
+- **Works with DNS Server:** names of devices that get an address are added to [Technoscope DNS Server](https://github.com/Technoscope-Tv/dns-sunucusu) automatically
 
 > **Important:** Do not use it on a company network or a network with a modem/router. The program refuses to run there anyway.
 
@@ -60,6 +62,7 @@ Macht Ihren Windows-PC zu einem kleinen DHCP-Server, der Geräten an der gewähl
 - **Geräteliste:** IP, Gerätename, Hersteller, MAC; Excel-Export
 - **Sicherheitssperren:** startet nicht, wenn es schon einen DHCP-Server gibt, und stoppt sich selbst, wenn einer auftaucht; überspringt Adressen statischer Geräte; stoppt beim Schließen
 - **Türkçe, English, Deutsch** · dunkles / helles Design
+- **Zusammen mit dem DNS-Server:** Namen der Geräte mit vergebener Adresse erscheinen automatisch im [Technoscope DNS-Server](https://github.com/Technoscope-Tv/dns-sunucusu)
 
 > **Wichtig:** Nicht im Firmennetz oder in einem Netz mit Modem/Router verwenden. Das Programm verweigert dort ohnehin den Start.
 
