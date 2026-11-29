@@ -18,6 +18,7 @@ Windows bilgisayarınızı küçük bir DHCP sunucusuna çevirir: seçtiğiniz a
 - **Kira süresi:** 1 saat, 12 saat, 1 gün, 7 gün ya da süresiz
 - **Adres alan cihazlar listesi:** IP, cihaz adı, üretici (Audinate, Yamaha, Shure…), MAC. Excel'e aktarılabilir.
 - **Güvenlik kilitleri:** Ağda başka bir DHCP sunucusu varsa başlamaz, çalışırken fark ederse kendini durdurur. Statik IP'li cihazların adreslerini dağıtmaz. Program kapanınca durur.
+- **Kullanım kılavuzu:** programda **?** ya da **F1** (internetsiz) · [Türkçe](kilavuz/tr.md) · [English](kilavuz/en.md) · [Deutsch](kilavuz/de.md)
 - **Türkçe, English, Deutsch** · koyu / açık tema
 - **DNS Sunucusu ile birlikte:** adres alan cihazların isimleri [Technoscope DNS Sunucusu](https://github.com/Technoscope-Tv/dns-sunucusu)'na kendiliğinden eklenir (`kamera5.yayin`)
 
@@ -42,6 +43,7 @@ Turns your Windows PC into a small DHCP server that hands out IP addresses to de
 - **Lease time:** 1 hour, 12 hours, 1 day, 7 days or unlimited
 - **Device list:** IP, device name, manufacturer, MAC; export to Excel
 - **Safety locks:** won't start if another DHCP server exists and stops itself if one appears; skips addresses used by static devices; stops when the program closes
+- **User manual:** **?** or **F1** in the program (offline) · [English](kilavuz/en.md)
 - **Türkçe, English, Deutsch** · dark / light theme
 - **Works with DNS Server:** names of devices that get an address are added to [Technoscope DNS Server](https://github.com/Technoscope-Tv/dns-sunucusu) automatically
 
@@ -61,6 +63,7 @@ Macht Ihren Windows-PC zu einem kleinen DHCP-Server, der Geräten an der gewähl
 - **Lease-Dauer:** 1 Stunde, 12 Stunden, 1 Tag, 7 Tage oder unbegrenzt
 - **Geräteliste:** IP, Gerätename, Hersteller, MAC; Excel-Export
 - **Sicherheitssperren:** startet nicht, wenn es schon einen DHCP-Server gibt, und stoppt sich selbst, wenn einer auftaucht; überspringt Adressen statischer Geräte; stoppt beim Schließen
+- **Handbuch:** **?** oder **F1** im Programm (offline) · [Deutsch](kilavuz/de.md)
 - **Türkçe, English, Deutsch** · dunkles / helles Design
 - **Zusammen mit dem DNS-Server:** Namen der Geräte mit vergebener Adresse erscheinen automatisch im [Technoscope DNS-Server](https://github.com/Technoscope-Tv/dns-sunucusu)
 
