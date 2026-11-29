@@ -47,6 +47,7 @@ Aynı kart iki sekmede kullanılamaz. Dili ya da temayı değiştirmek için ön
 | Dağıtılacak aralık | Cihazlara verilecek adresler, ör. `.100` – `.199`. |
 | Subnet mask | Genelde `255.255.255.0` (/24). |
 | Gateway ver | İşaretliyse cihazlara gateway adresi de verilir (ör. `.1`). Gateway aralığın dışında olmalı ve bu bilgisayarın adresi olamaz. |
+| DNS sunucusu ver | İşaretliyse cihazlara DNS sunucusu adresi (seçenek 6) ve **Alan adı** (seçenek 15, ör. `yayin`) verilir. Adres boşsa bu bilgisayarın adresi kullanılır; [DNS Sunucusu](https://github.com/Technoscope-Tv/dns-sunucusu) aynı bilgisayarda çalışıyorsa böyle bırakın. |
 | Kira süresi | 1 saat, 12 saat, 1 gün, 7 gün ya da süresiz. Sahada **1 gün** ya da **süresiz** uygundur. |
 
 **Başlat**'a basınca kartın adresi ayarlarla uyuşmuyorsa program karta bu adresi sabit olarak verir (gateway yazılmaz). Kartın eski ayarı silinir; sorulduğunda onaylarsınız.
@@ -71,7 +72,7 @@ Listede IP adresi, cihaz adı, üretici (Audinate, Yamaha, Shure…), MAC adresi
 
 Adres alan cihazların listesi `C:\ProgramData\Technoscope\DhcpKiralar.txt` dosyasında paylaşılır. Aynı bilgisayarda [Technoscope DNS Sunucusu](https://github.com/Technoscope-Tv/dns-sunucusu) (v1.1+) çalışıyorsa bu cihazlar DNS'e isimleriyle kendiliğinden eklenir, ör. `cam-studio-b.yayin`. Sunucu durunca liste temizlenir.
 
-> DHCP Sunucusu şu an cihazlara DNS sunucusu adresi dağıtmaz; isimleri kullanacak cihazlarda DNS sunucusunu elle girin.
+> **DNS sunucusu ver** kutusunu işaretleyin: cihazlar DNS sunucusunu ve alan adını DHCP'den alır, isimler elle ayar yapmadan çalışır.
 
 ## Sorun giderme {#sorunlar}
 

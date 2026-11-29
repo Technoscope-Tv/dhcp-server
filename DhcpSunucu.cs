@@ -26,8 +26,8 @@ using System.Windows.Forms;
 [assembly: AssemblyCompany("Kamil Özgen · Technoscope")]
 [assembly: AssemblyCopyright("© 2026 Kamil Özgen · Technoscope")]
 [assembly: AssemblyDescription("Dante ve ses ağları için DHCP sunucusu")]
-[assembly: AssemblyVersion("1.4.0.0")]
-[assembly: AssemblyFileVersion("1.4.0.0")]
+[assembly: AssemblyVersion("1.5.0.0")]
+[assembly: AssemblyFileVersion("1.5.0.0")]
 
 namespace Technoscope
 {
@@ -712,6 +712,8 @@ namespace Technoscope
     class DhcpSunucu
     {
         public IPAddress Sunucu, Mask, Gateway;
+        public IPAddress Dns;   // seçenek 6 (ör. Technoscope DNS Sunucusu)
+        public string Alan;     // seçenek 15, ör. "yayin"
         public uint Bas, Bit;
         public TimeSpan Sure = TimeSpan.FromDays(1);
         public bool Suresiz; // kira süresi sınırsız
@@ -917,6 +919,8 @@ namespace Technoscope
             {
                 r.Add(1); r.Add(4); r.AddRange(Mask.GetAddressBytes());
                 if (Gateway != null) { r.Add(3); r.Add(4); r.AddRange(Gateway.GetAddressBytes()); }
+                if (Dns != null) { r.Add(6); r.Add(4); r.AddRange(Dns.GetAddressBytes()); }
+                if (!string.IsNullOrEmpty(Alan)) { var a = Encoding.ASCII.GetBytes(Alan); r.Add(15); r.Add((byte)a.Length); r.AddRange(a); }
                 if (kira)
                 {
                     if (Suresiz) Ekle32(r, 51, 0xFFFFFFFFu); // RFC 2131: sonsuz kira
@@ -1080,9 +1084,9 @@ namespace Technoscope
         public Action<bool> KuralGerekli;
 
         ComboBox cmbKart, cmbSure;
-        TextBox txtSunucu, txtBas, txtBit, txtGw, txtLog, txtAd;
+        TextBox txtSunucu, txtBas, txtBit, txtGw, txtLog, txtAd, txtDns, txtAlan;
         ComboBox cmbMask;
-        CheckBox chkGw;
+        CheckBox chkGw, chkDns;
         Button btnBaslat, btnYenile, btnVarsayilan, btnExcel;
         Label lblKart, lblDurum;
         ListView lv;
@@ -1125,6 +1129,19 @@ namespace Technoscope
             Controls.Add(chkGw);
             txtGw = new TextBox { Location = new Point(190, y), Size = new Size(140, 26) }; Controls.Add(txtGw);
             chkGw.CheckedChanged += (o, e) => txtGw.Enabled = chkGw.Checked && Srv == null;
+            y += 34;
+            chkDns = new CheckBox { Text = Dil.T("DNS sunucusu ver", "Give DNS server", "DNS-Server vergeben"), Location = new Point(12, y + 2), AutoSize = true };
+            Controls.Add(chkDns);
+            txtDns = new TextBox { Location = new Point(190, y), Size = new Size(140, 26) }; Controls.Add(txtDns);
+            Controls.Add(new Label { Text = Dil.T("Alan adı", "Domain", "Domäne"), Location = new Point(360, y + 3), AutoSize = true });
+            txtAlan = new TextBox { Location = new Point(450, y), Size = new Size(216, 26), Text = "yayin", MaxLength = 63 }; Controls.Add(txtAlan);
+            chkDns.CheckedChanged += (o, e) => txtDns.Enabled = txtAlan.Enabled = chkDns.Checked && Srv == null;
+            txtDns.Enabled = txtAlan.Enabled = false;
+            var ipucuDns = new ToolTip();
+            string dnsNot = Dil.T("Cihazlara DNS sunucusu (seçenek 6) ve alan adı (seçenek 15) verilir. Adres boşsa bu bilgisayarın adresi kullanılır; Technoscope DNS Sunucusu aynı bilgisayarda çalışıyorsa böyle bırakın.",
+                                  "Devices get a DNS server (option 6) and a domain (option 15). If the address is empty, this computer's address is used; leave it so when Technoscope DNS Server runs on this PC.",
+                                  "Geräte erhalten einen DNS-Server (Option 6) und eine Domäne (Option 15). Ist die Adresse leer, wird die Adresse dieses Computers verwendet; so lassen, wenn der Technoscope DNS-Server auf diesem PC läuft.");
+            ipucuDns.SetToolTip(chkDns, dnsNot); ipucuDns.SetToolTip(txtDns, dnsNot); ipucuDns.SetToolTip(txtAlan, dnsNot);
             y += 34; etiket(Dil.T("Kira süresi", "Lease time", "Lease-Dauer"));
             cmbSure = new ComboBox { Location = new Point(190, y), Size = new Size(140, 26), DropDownStyle = ComboBoxStyle.DropDownList };
             cmbSure.Items.AddRange(new object[] { Dil.T("1 saat", "1 hour", "1 Stunde"), Dil.T("12 saat", "12 hours", "12 Stunden"), Dil.T("1 gün", "1 day", "1 Tag"), Dil.T("7 gün", "7 days", "7 Tage"), Dil.T("Süresiz", "Unlimited", "Unbegrenzt") });
@@ -1157,14 +1174,14 @@ namespace Technoscope
             btnExcel.Click += (o, e) => ExceleAktar();
             Controls.Add(btnExcel);
             y += 22;
-            lv = new ListView { View = View.Details, FullRowSelect = true, Location = new Point(12, y), Size = new Size(654, 150) };
+            lv = new ListView { View = View.Details, FullRowSelect = true, Location = new Point(12, y), Size = new Size(654, 118) };
             lv.Columns.Add(Dil.T("IP adresi", "IP address", "IP-Adresse"), 105);
             lv.Columns.Add(Dil.T("Cihaz adı", "Device name", "Gerätename"), 165);
             lv.Columns.Add(Dil.T("Üretici", "Manufacturer", "Hersteller"), 155);
             lv.Columns.Add("MAC", 125);
             lv.Columns.Add(Dil.T("Kira bitişi", "Lease ends", "Lease endet"), 90);
             Controls.Add(lv);
-            y += 156;
+            y += 124;
             txtLog = new TextBox { Location = new Point(12, y), Size = new Size(654, 64), Multiline = true, ReadOnly = true, ScrollBars = ScrollBars.Vertical, Font = new Font("Consolas", 8.5f) };
             Controls.Add(txtLog);
         }
@@ -1184,6 +1201,8 @@ namespace Technoscope
             if (AdDegisir) { string kayitliAd = al("ad", Ad); if (kayitliAd.Trim() != "") { Ad = kayitliAd; txtAd.Text = kayitliAd; } }
             txtGw.Text = al("gw", txtGw.Text);
             chkGw.Checked = al("gwvar", chkGw.Checked ? "1" : "0") == "1";
+            txtDns.Text = al("dns", ""); txtAlan.Text = al("alan", "yayin");
+            chkDns.Checked = al("dnsvar", "0") == "1";
             int s; if (int.TryParse(al("sure", "2"), out s) && s >= 0 && s < cmbSure.Items.Count) cmbSure.SelectedIndex = s;
             yukleniyor = false;
             KartBilgisi();
@@ -1199,6 +1218,9 @@ namespace Technoscope
             if (AdDegisir) yield return "P|" + No + "|ad|" + Ad;
             yield return "P|" + No + "|gw|" + txtGw.Text.Trim();
             yield return "P|" + No + "|gwvar|" + (chkGw.Checked ? "1" : "0");
+            yield return "P|" + No + "|dns|" + txtDns.Text.Trim();
+            yield return "P|" + No + "|alan|" + txtAlan.Text.Trim();
+            yield return "P|" + No + "|dnsvar|" + (chkDns.Checked ? "1" : "0");
             yield return "P|" + No + "|sure|" + cmbSure.SelectedIndex;
         }
 
@@ -1370,8 +1392,9 @@ namespace Technoscope
 
         void Kilitle(bool calisiyor)
         {
-            foreach (Control c in new Control[] { cmbKart, btnYenile, btnVarsayilan, txtSunucu, txtBas, txtBit, cmbMask, chkGw, cmbSure }) c.Enabled = !calisiyor;
+            foreach (Control c in new Control[] { cmbKart, btnYenile, btnVarsayilan, txtSunucu, txtBas, txtBit, cmbMask, chkGw, cmbSure, chkDns }) c.Enabled = !calisiyor;
             txtGw.Enabled = !calisiyor && chkGw.Checked;
+            txtDns.Enabled = txtAlan.Enabled = !calisiyor && chkDns.Checked;
             btnBaslat.Text = calisiyor ? Dil.T("■ Durdur", "■ Stop", "■ Stopp") : Dil.T("Başlat", "Start", "Starten");
             btnBaslat.BackColor = calisiyor ? Kirmizi : Mavi;
             if (CalismaDegisti != null) CalismaDegisti();
@@ -1411,6 +1434,14 @@ namespace Technoscope
                 if (!ayni(vg)) { Durum(Dil.T("Gateway aynı ağda olmalı.", "Gateway must be in the same network.", "Gateway muss im selben Netz liegen."), Kirmizi); return; }
                 if (vg >= vb && vg <= ve) { Durum(Dil.T("Gateway dağıtılacak aralığın dışında olmalı.", "Gateway must be outside the range.", "Gateway muss außerhalb des Bereichs liegen."), Kirmizi); return; }
                 if (vg == vs) { Durum(Dil.T("Gateway bu bilgisayarın adresi olamaz.", "Gateway cannot be this computer's address.", "Gateway darf nicht die Adresse dieses Computers sein."), Kirmizi); return; }
+            }
+            IPAddress dns = null; string alan = null;
+            if (chkDns.Checked)
+            {
+                if (txtDns.Text.Trim() == "") dns = s;
+                else if (!Ag.V4(txtDns.Text, out dns)) { Durum(Dil.T("DNS sunucusu adresi geçerli değil.", "DNS server address is invalid.", "DNS-Server-Adresse ist ungültig."), Kirmizi); return; }
+                alan = txtAlan.Text.Trim().Trim('.').ToLowerInvariant();
+                if (alan != "" && !Regex.IsMatch(alan, @"^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)*$")) { Durum(Dil.T("Alan adı geçerli değil (ör. yayin).", "Domain is invalid (e.g. yayin).", "Domäne ist ungültig (z. B. yayin)."), Kirmizi); return; }
             }
             var sureler = new[] { TimeSpan.FromHours(1), TimeSpan.FromHours(12), TimeSpan.FromDays(1), TimeSpan.FromDays(7), TimeSpan.FromDays(7) };
             var sure = sureler[cmbSure.SelectedIndex];
@@ -1472,7 +1503,7 @@ namespace Technoscope
 
                 if (KuralGerekli != null) await Task.Run(() => KuralGerekli(true));
 
-                Srv = new DhcpSunucu { Sunucu = s, Mask = m, Gateway = g, Bas = vb, Bit = ve, Sure = sure, Suresiz = suresiz };
+                Srv = new DhcpSunucu { Sunucu = s, Mask = m, Gateway = g, Dns = dns, Alan = alan, Bas = vb, Bit = ve, Sure = sure, Suresiz = suresiz };
                 var srv = Srv;
                 srv.Log += t => { try { BeginInvoke((Action)(() => LogYaz(t))); } catch { } };
                 srv.Degisti += () => { try { BeginInvoke((Action)ListeYenile); } catch { } };

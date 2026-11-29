@@ -47,6 +47,7 @@ The same card can't be used on two tabs. Stop all servers before changing the la
 | Address range | Addresses handed out to devices, e.g. `.100` – `.199`. |
 | Subnet mask | Usually `255.255.255.0` (/24). |
 | Give gateway | If ticked, devices also get a gateway address (e.g. `.1`). The gateway must be outside the range and can't be this computer. |
+| Give DNS server | If ticked, devices get a DNS server address (option 6) and the **Domain** (option 15, e.g. `yayin`). If the address is empty, this computer's address is used; leave it so when [DNS Server](https://github.com/Technoscope-Tv/dns-sunucusu) runs on this PC. |
 | Lease time | 1 hour, 12 hours, 1 day, 7 days or unlimited. On site **1 day** or **unlimited** works well. |
 
 On **Start**, if the card's address doesn't match the settings, the program sets this address on the card as fixed (no gateway). The card's previous setting is removed; you confirm when asked.
@@ -71,7 +72,7 @@ The list shows IP address, device name, manufacturer (Audinate, Yamaha, Shure…
 
 The list of devices with an address is shared in `C:\ProgramData\Technoscope\DhcpKiralar.txt`. If [Technoscope DNS Server](https://github.com/Technoscope-Tv/dns-sunucusu) (v1.1+) runs on the same PC, these devices are added to DNS with their names automatically, e.g. `cam-studio-b.yayin`. The list is cleared when the server stops.
 
-> DHCP Server does not hand out a DNS server address yet; enter the DNS server by hand on devices that should use the names.
+> Tick **Give DNS server**: devices get the DNS server and the domain from DHCP, so names work without manual settings.
 
 ## Troubleshooting {#sorunlar}
 

@@ -47,6 +47,7 @@ Dieselbe Karte kann nicht in zwei Tabs verwendet werden. Vor dem Wechsel von Spr
 | Adressbereich | Adressen für die Geräte, z. B. `.100` – `.199`. |
 | Subnetzmaske | Meist `255.255.255.0` (/24). |
 | Gateway vergeben | Wenn angekreuzt, erhalten die Geräte auch ein Gateway (z. B. `.1`). Das Gateway muss außerhalb des Bereichs liegen und darf nicht dieser Computer sein. |
+| DNS-Server vergeben | Wenn angekreuzt, erhalten die Geräte eine DNS-Server-Adresse (Option 6) und die **Domäne** (Option 15, z. B. `yayin`). Ist die Adresse leer, wird die Adresse dieses Computers verwendet; so lassen, wenn der [DNS-Server](https://github.com/Technoscope-Tv/dns-sunucusu) auf diesem PC läuft. |
 | Lease-Dauer | 1 Stunde, 12 Stunden, 1 Tag, 7 Tage oder unbegrenzt. Vor Ort passen **1 Tag** oder **unbegrenzt**. |
 
 Bei **Starten** setzt das Programm diese Adresse fest auf die Karte, wenn sie nicht passt (ohne Gateway). Die bisherige Einstellung der Karte wird gelöscht; Sie bestätigen das vorher.
@@ -71,7 +72,7 @@ Die Liste zeigt IP-Adresse, Gerätename, Hersteller (Audinate, Yamaha, Shure…)
 
 Die Liste der Geräte mit Adresse wird in `C:\ProgramData\Technoscope\DhcpKiralar.txt` geteilt. Läuft der [Technoscope DNS-Server](https://github.com/Technoscope-Tv/dns-sunucusu) (ab v1.1) auf demselben PC, erscheinen diese Geräte automatisch mit Namen im DNS, z. B. `cam-studio-b.yayin`. Stoppt der Server, wird die Liste geleert.
 
-> Der DHCP-Server verteilt noch keine DNS-Server-Adresse; bei Geräten, die die Namen nutzen sollen, den DNS-Server manuell eintragen.
+> **DNS-Server vergeben** ankreuzen: Die Geräte erhalten DNS-Server und Domäne per DHCP, Namen funktionieren ohne manuelle Einstellung.
 
 ## Fehlerbehebung {#sorunlar}
 
