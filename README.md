@@ -1,4 +1,4 @@
-# Technoscope DHCP Sunucusu
+# Technoscope DHCP Server
 
 **Dante ve ses ağları için DHCP sunucusu** · *DHCP server for Dante and audio networks* · *DHCP-Server für Dante- und Audionetze*
 
@@ -20,12 +20,12 @@ Windows bilgisayarınızı küçük bir DHCP sunucusuna çevirir: seçtiğiniz a
 - **Güvenlik kilitleri:** Ağda başka bir DHCP sunucusu varsa başlamaz, çalışırken fark ederse kendini durdurur. Statik IP'li cihazların adreslerini dağıtmaz. Program kapanınca durur.
 - **Kullanım kılavuzu:** programda **?** ya da **F1** (internetsiz) · [Türkçe](kilavuz/tr.md) · [English](kilavuz/en.md) · [Deutsch](kilavuz/de.md)
 - **Türkçe, English, Deutsch** · koyu / açık tema
-- **DNS Sunucusu ile birlikte:** adres alan cihazların isimleri [Technoscope DNS Sunucusu](https://github.com/Technoscope-Tv/dns-sunucusu)'na kendiliğinden eklenir (`kamera5.yayin`); istenirse cihazlara DNS sunucusu ve alan adı da dağıtılır
+- **DNS Server ile birlikte:** adres alan cihazların isimleri [Technoscope DNS Server](https://github.com/Technoscope-Tv/dns-server)'na kendiliğinden eklenir (`kamera5.yayin`); istenirse cihazlara DNS sunucusu ve alan adı da dağıtılır
 
 > **Önemli:** Şirket ağında ya da modem/router bulunan bir ağda kullanmayın. Program bu durumda zaten çalışmayı reddeder.
 
 ### İndirme ve kullanım
-1. [**Releases**](https://github.com/Technoscope-Tv/dhcp-sunucusu/releases/latest) sayfasından son sürümün zip dosyasını indirin, açın, exe'ye çift tıklayın.
+1. [**Releases**](https://github.com/Technoscope-Tv/dhcp-server/releases/latest) sayfasından son sürümün zip dosyasını indirin, açın, exe'ye çift tıklayın.
 2. Yönetici izni ister; **Evet**'e tıklayın.
 3. Sekmeyi seçin, ağ kartını seçin, **Başlat**'a basın.
 
@@ -45,11 +45,11 @@ Turns your Windows PC into a small DHCP server that hands out IP addresses to de
 - **Safety locks:** won't start if another DHCP server exists and stops itself if one appears; skips addresses used by static devices; stops when the program closes
 - **User manual:** **?** or **F1** in the program (offline) · [English](kilavuz/en.md)
 - **Türkçe, English, Deutsch** · dark / light theme
-- **Works with DNS Server:** names of devices that get an address are added to [Technoscope DNS Server](https://github.com/Technoscope-Tv/dns-sunucusu) automatically; optionally hands out the DNS server and domain too
+- **Works with DNS Server:** names of devices that get an address are added to [Technoscope DNS Server](https://github.com/Technoscope-Tv/dns-server) automatically; optionally hands out the DNS server and domain too
 
 > **Important:** Do not use it on a company network or a network with a modem/router. The program refuses to run there anyway.
 
-Download the zip from [**Releases**](https://github.com/Technoscope-Tv/dhcp-sunucusu/releases/latest), unzip, run the exe and click **Yes** for administrator rights. No installation needed. Windows 10/11.
+Download the zip from [**Releases**](https://github.com/Technoscope-Tv/dhcp-server/releases/latest), unzip, run the exe and click **Yes** for administrator rights. No installation needed. Windows 10/11.
 
 ---
 
@@ -65,15 +65,13 @@ Macht Ihren Windows-PC zu einem kleinen DHCP-Server, der Geräten an der gewähl
 - **Sicherheitssperren:** startet nicht, wenn es schon einen DHCP-Server gibt, und stoppt sich selbst, wenn einer auftaucht; überspringt Adressen statischer Geräte; stoppt beim Schließen
 - **Handbuch:** **?** oder **F1** im Programm (offline) · [Deutsch](kilavuz/de.md)
 - **Türkçe, English, Deutsch** · dunkles / helles Design
-- **Zusammen mit dem DNS-Server:** Namen der Geräte mit vergebener Adresse erscheinen automatisch im [Technoscope DNS-Server](https://github.com/Technoscope-Tv/dns-sunucusu); auf Wunsch werden auch DNS-Server und Domäne verteilt
+- **Zusammen mit dem DNS-Server:** Namen der Geräte mit vergebener Adresse erscheinen automatisch im [Technoscope DNS Server](https://github.com/Technoscope-Tv/dns-server); auf Wunsch werden auch DNS-Server und Domäne verteilt
 
 > **Wichtig:** Nicht im Firmennetz oder in einem Netz mit Modem/Router verwenden. Das Programm verweigert dort ohnehin den Start.
 
-Zip unter [**Releases**](https://github.com/Technoscope-Tv/dhcp-sunucusu/releases/latest) herunterladen, entpacken, exe starten und Administratorrechte mit **Ja** bestätigen. Keine Installation nötig. Windows 10/11.
+Zip unter [**Releases**](https://github.com/Technoscope-Tv/dhcp-server/releases/latest) herunterladen, entpacken, exe starten und Administratorrechte mit **Ja** bestätigen. Keine Installation nötig. Windows 10/11.
 
 ---
-
-Kaynak kodu zip içinde ve bu sayfada · *Source code in the zip and on this page* · *Quellcode im Zip und auf dieser Seite*
 
 Üretici listesi: IEEE OUI kaydı, [Wireshark](https://www.wireshark.org/)'ın `manuf` dosyası üzerinden.
 

@@ -1,4 +1,4 @@
-# Technoscope DHCP Sunucusu · Kullanım kılavuzu {#baslangic}
+# Technoscope DHCP Server · Kullanım kılavuzu {#baslangic}
 
 Windows 10 / 11 · by Kamil Özgen · Technoscope
 
@@ -47,7 +47,7 @@ Aynı kart iki sekmede kullanılamaz. Dili ya da temayı değiştirmek için ön
 | Dağıtılacak aralık | Cihazlara verilecek adresler, ör. `.100` – `.199`. |
 | Subnet mask | Genelde `255.255.255.0` (/24). |
 | Gateway ver | İşaretliyse cihazlara gateway adresi de verilir (ör. `.1`). Gateway aralığın dışında olmalı ve bu bilgisayarın adresi olamaz. |
-| DNS sunucusu ver | İşaretliyse cihazlara DNS sunucusu adresi (seçenek 6) ve **Alan adı** (seçenek 15, ör. `yayin`) verilir. Adres boşsa bu bilgisayarın adresi kullanılır; [DNS Sunucusu](https://github.com/Technoscope-Tv/dns-sunucusu) aynı bilgisayarda çalışıyorsa böyle bırakın. |
+| DNS sunucusu ver | İşaretliyse cihazlara DNS sunucusu adresi (seçenek 6) ve **Alan adı** (seçenek 15, ör. `yayin`) verilir. Adres boşsa bu bilgisayarın adresi kullanılır; [DNS Server](https://github.com/Technoscope-Tv/dns-server) aynı bilgisayarda çalışıyorsa böyle bırakın. |
 | Kira süresi | 1 saat, 12 saat, 1 gün, 7 gün ya da süresiz. Sahada **1 gün** ya da **süresiz** uygundur. |
 
 **Başlat**'a basınca kartın adresi ayarlarla uyuşmuyorsa program karta bu adresi sabit olarak verir (gateway yazılmaz). Kartın eski ayarı silinir; sorulduğunda onaylarsınız.
@@ -68,12 +68,24 @@ Listede IP adresi, cihaz adı, üretici (Audinate, Yamaha, Shure…), MAC adresi
 - **Statik IP'li cihazların** adreslerini dağıtmaz; adresi ARP ile yoklar, doluysa atlar.
 - Program kapanınca sunucular durur.
 
-## DNS Sunucusu ile birlikte {#dns}
+## DNS Server ile birlikte {#dns}
 
-Adres alan cihazların listesi `C:\ProgramData\Technoscope\DhcpKiralar.txt` dosyasında paylaşılır. Aynı bilgisayarda [Technoscope DNS Sunucusu](https://github.com/Technoscope-Tv/dns-sunucusu) (v1.1+) çalışıyorsa bu cihazlar DNS'e isimleriyle kendiliğinden eklenir, ör. `cam-studio-b.yayin`. Sunucu durunca liste temizlenir.
+Adres alan cihazların listesi `C:\ProgramData\Technoscope\DhcpKiralar.txt` dosyasında paylaşılır. Aynı bilgisayarda [Technoscope DNS Server](https://github.com/Technoscope-Tv/dns-server) (v1.1+) çalışıyorsa bu cihazlar DNS'e isimleriyle kendiliğinden eklenir, ör. `cam-studio-b.yayin`. Sunucu durunca liste temizlenir.
 
 > **DNS sunucusu ver** kutusunu işaretleyin: cihazlar DNS sunucusunu ve alan adını DHCP'den alır, isimler elle ayar yapmadan çalışır.
 
+
+## Güncelleme {#guncelleme}
+
+Program açılışta internetten yeni sürüm olup olmadığına bir kez bakar. İnternet yoksa hiçbir şey göstermez.
+
+- Yeni sürüm varsa başlıkta "by Kamil Özgen · Technoscope" yazısının yerinde sarı bir bağlantı çıkar: **Yeni sürüm vX.Y hazır · Güncelle**.
+- Bağlantıya basınca program onay ister. **Evet** derseniz yeni sürümü indirir, aynı klasöre koyar, yeni sürümü açar ve eski exe'yi siler.
+- Program kendiliğinden hiçbir şey kurmaz. Siz basmadıkça bir şey değişmez.
+- DHCP sunucusu çalışıyorsa önce durdurun.
+- Ayarlarınız korunur.
+- Program yazılamayan bir klasördeyse sürüm sayfası tarayıcıda açılır; yeni zip'i oradan indirin.
+- Masaüstü kısayolu eski exe'yi gösteriyorsa yeni exe için kısayolu yeniden oluşturun (dosya adında sürüm numarası var).
 ## Sorun giderme {#sorunlar}
 
 **"67 numaralı port kullanımda"**
@@ -86,7 +98,7 @@ Ağda router ya da başka bir DHCP sunucusu var. Bu programa gerek yoktur; çak�
 Kablo ve kartı kontrol edin; cihazın DHCP'ye ayarlı olduğundan emin olun. Programı yönetici olarak çalıştırın (güvenlik duvarı kuralı). Dante cihazları DHCP bulamazsa 169.254 adresine düşer; sunucu başladıktan sonra cihazı yeniden başlatın.
 
 **Kartın adresi ayarlanamadı**
-Programı yönetici olarak çalıştırın. Kartı Windows ayarlarından kontrol edin ya da [IP Ayarla](https://github.com/Technoscope-Tv/ip-ayarla) ile elle sabit adres verin.
+Programı yönetici olarak çalıştırın. Kartı Windows ayarlarından kontrol edin ya da [IP Setup](https://github.com/Technoscope-Tv/ip-setup) ile elle sabit adres verin.
 
 ## Ayar dosyası {#ayarlar}
 
@@ -94,4 +106,4 @@ Sekmelerin ayarları, dil ve tema `%AppData%\Technoscope\DhcpSunucu.txt` dosyas�
 
 ## İletişim {#iletisim}
 
-Soru ve öneriler için programdaki **İletişim** bağlantısı ya da info@technoscopetv.com. Yeni sürümler ve kaynak kodu: [github.com/Technoscope-Tv/dhcp-sunucusu](https://github.com/Technoscope-Tv/dhcp-sunucusu). Videolar: [YouTube @Technoscope_Tv](https://www.youtube.com/@Technoscope_Tv).
+Soru ve öneriler için programdaki **İletişim** bağlantısı ya da info@technoscopetv.com. Yeni sürümler: [github.com/Technoscope-Tv/dhcp-server](https://github.com/Technoscope-Tv/dhcp-server). Videolar: [YouTube @Technoscope_Tv](https://www.youtube.com/@Technoscope_Tv).

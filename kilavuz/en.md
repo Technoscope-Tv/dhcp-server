@@ -47,7 +47,7 @@ The same card can't be used on two tabs. Stop all servers before changing the la
 | Address range | Addresses handed out to devices, e.g. `.100` – `.199`. |
 | Subnet mask | Usually `255.255.255.0` (/24). |
 | Give gateway | If ticked, devices also get a gateway address (e.g. `.1`). The gateway must be outside the range and can't be this computer. |
-| Give DNS server | If ticked, devices get a DNS server address (option 6) and the **Domain** (option 15, e.g. `yayin`). If the address is empty, this computer's address is used; leave it so when [DNS Server](https://github.com/Technoscope-Tv/dns-sunucusu) runs on this PC. |
+| Give DNS server | If ticked, devices get a DNS server address (option 6) and the **Domain** (option 15, e.g. `yayin`). If the address is empty, this computer's address is used; leave it so when [DNS Server](https://github.com/Technoscope-Tv/dns-server) runs on this PC. |
 | Lease time | 1 hour, 12 hours, 1 day, 7 days or unlimited. On site **1 day** or **unlimited** works well. |
 
 On **Start**, if the card's address doesn't match the settings, the program sets this address on the card as fixed (no gateway). The card's previous setting is removed; you confirm when asked.
@@ -70,10 +70,22 @@ The list shows IP address, device name, manufacturer (Audinate, Yamaha, Shure…
 
 ## Working with DNS Server {#dns}
 
-The list of devices with an address is shared in `C:\ProgramData\Technoscope\DhcpKiralar.txt`. If [Technoscope DNS Server](https://github.com/Technoscope-Tv/dns-sunucusu) (v1.1+) runs on the same PC, these devices are added to DNS with their names automatically, e.g. `cam-studio-b.yayin`. The list is cleared when the server stops.
+The list of devices with an address is shared in `C:\ProgramData\Technoscope\DhcpKiralar.txt`. If [Technoscope DNS Server](https://github.com/Technoscope-Tv/dns-server) (v1.1+) runs on the same PC, these devices are added to DNS with their names automatically, e.g. `cam-studio-b.yayin`. The list is cleared when the server stops.
 
 > Tick **Give DNS server**: devices get the DNS server and the domain from DHCP, so names work without manual settings.
 
+
+## Updates {#guncelleme}
+
+When it starts, the program checks once on the internet whether a new version exists. Without internet it shows nothing.
+
+- If there is a new version, a yellow link replaces "by Kamil Özgen · Technoscope" in the header: **New version vX.Y available · Update**.
+- Click it and the program asks first. If you click **Yes**, it downloads the new version into the same folder, starts it and deletes the old exe.
+- The program never installs anything by itself. Nothing changes until you click.
+- If the DHCP server is running, stop it first.
+- Your settings are kept.
+- If the program is in a folder it cannot write to, the release page opens in your browser; download the new zip there.
+- If a desktop shortcut points to the old exe, create it again for the new exe (the file name contains the version).
 ## Troubleshooting {#sorunlar}
 
 **"Port 67 is in use"**
@@ -86,7 +98,7 @@ The network has a router or another DHCP server. You don't need this program the
 Check the cable and the card; make sure the device is set to DHCP. Run the program as administrator (firewall rule). Dante devices fall back to 169.254 if they find no DHCP; restart the device after the server has started.
 
 **The card's address could not be set**
-Run the program as administrator. Check the card in the Windows settings or give it a fixed address by hand with [IP Ayarla](https://github.com/Technoscope-Tv/ip-ayarla).
+Run the program as administrator. Check the card in the Windows settings or give it a fixed address by hand with [IP Setup](https://github.com/Technoscope-Tv/ip-setup).
 
 ## Settings file {#ayarlar}
 
@@ -94,4 +106,4 @@ The tabs' settings, language and theme are stored in `%AppData%\Technoscope\Dhcp
 
 ## Contact {#iletisim}
 
-Questions and ideas: the **Contact** link in the program or info@technoscopetv.com. New versions and source code: [github.com/Technoscope-Tv/dhcp-sunucusu](https://github.com/Technoscope-Tv/dhcp-sunucusu). Videos: [YouTube @Technoscope_Tv](https://www.youtube.com/@Technoscope_Tv).
+Questions and ideas: the **Contact** link in the program or info@technoscopetv.com. New versions: [github.com/Technoscope-Tv/dhcp-server](https://github.com/Technoscope-Tv/dhcp-server). Videos: [YouTube @Technoscope_Tv](https://www.youtube.com/@Technoscope_Tv).
