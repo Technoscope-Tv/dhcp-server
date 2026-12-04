@@ -37,6 +37,30 @@ jobs:
           Compress-Archive -Path cikti/* -DestinationPath "${ad}_$v.zip" -Force
           "ZIP=${ad}_$v.zip" >> $env:GITHUB_ENV
           "SURUM=$v" >> $env:GITHUB_ENV
+          "EXE=$exe" >> $env:GITHUB_ENV
+      - name: Ekran görüntüleri
+        shell: pwsh
+        continue-on-error: true
+        run: |
+          New-Item -ItemType Directory -Force ekran | Out-Null
+          foreach ($d in "tr","en","de") { foreach ($t in "acik","koyu") {
+            $p = Start-Process -FilePath ".\$env:EXE" -ArgumentList "--ekran","ekran\dhcp-$d-$t.png",$d,$t -Wait -PassThru
+            "dhcp-$d-$t.png: $($p.ExitCode)"
+          } }
+      - name: Ekran görüntülerini repoya kaydet
+        if: github.ref == 'refs/heads/main'
+        shell: pwsh
+        continue-on-error: true
+        run: |
+          if (-not (Test-Path ekran/dhcp-tr-acik.png)) { exit 0 }
+          git config user.name "technoscope-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ekran/*.png
+          git diff --cached --quiet
+          if ($LASTEXITCODE -eq 0) { exit 0 }
+          git commit -m "Ekran görüntüleri güncellendi [skip ci]"
+          git pull --rebase
+          git push
       - uses: actions/upload-artifact@v4
         with:
           name: derleme

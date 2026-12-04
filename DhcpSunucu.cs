@@ -829,6 +829,7 @@ namespace Technoscope
         [STAThread]
         static void Main()
         {
+            { var ar = Environment.GetCommandLineArgs(); if (ar.Length > 2 && ar[1] == "--ekran") { Environment.Exit(EkranGoruntusu(ar.Skip(1).ToArray())); return; } }
             Dil.Yukle(AnaForm.AyarDosyasi);
             if (!IsAdmin())
             {
@@ -848,6 +849,37 @@ namespace Technoscope
             Tema.Yukle(AnaForm.AyarDosyasi);
             Guncelleme.EskiyiSil();
             do { Yeniden = false; Application.Run(new AnaForm()); } while (Yeniden);
+        }
+
+        // Web sitesi için örnek verili ekran görüntüsü:  --ekran dosya.png tr|en|de acik|koyu
+        static int EkranGoruntusu(string[] a)
+        {
+            try
+            {
+                Dil.K = Math.Max(0, Array.IndexOf(Dil.Kodlar, a.Length > 2 ? a[2] : "tr"));
+                Tema.Koyu = a.Length > 3 && a[3] == "koyu";
+                Application.EnableVisualStyles();
+                Application.SetCompatibleTextRenderingDefault(false);
+                using (var f = new AnaForm { StartPosition = FormStartPosition.Manual, Location = new Point(0, 0), ShowInTaskbar = false })
+                {
+                    f.Show();
+                    for (int i = 0; i < 30; i++) { Application.DoEvents(); Thread.Sleep(20); }
+                    f.DemoGoster();
+                    for (int i = 0; i < 10; i++) { Application.DoEvents(); Thread.Sleep(20); }
+                    f.Refresh(); Application.DoEvents();
+                    using (var tum = new Bitmap(f.Width, f.Height))
+                    {
+                        f.DrawToBitmap(tum, new Rectangle(Point.Empty, f.Size));
+                        var ic = f.PointToScreen(Point.Empty);
+                        var kayma = new Point(ic.X - f.Left, ic.Y - f.Top);
+                        using (var b = tum.Clone(new Rectangle(kayma, f.ClientSize), tum.PixelFormat))
+                            b.Save(a[1], System.Drawing.Imaging.ImageFormat.Png);
+                    }
+                    f.Close();
+                }
+                return 0;
+            }
+            catch (Exception ex) { Console.WriteLine(ex); return 1; }
         }
 
         static bool IsAdmin()
@@ -1581,6 +1613,29 @@ namespace Technoscope
             }
         }
 
+        // ---- Ekran görüntüsü için örnek veri (--ekran) ----
+        public void DemoGoster()
+        {
+            cmbKart.Items.Clear(); cmbKart.Items.Add("Ethernet 2"); cmbKart.SelectedIndex = 0;
+            lblKart.Text = Dil.T("Şu an: ", "Now: ", "Jetzt: ") + Blok + "1 / 255.255.255.0" + Dil.T("  (statik)", "  (static)", "  (statisch)");
+            txtSunucu.Text = Blok + "1"; txtBas.Text = Blok + "100"; txtBit.Text = Blok + "200";
+            Kilitle(true);
+            Durum(Dil.T("✓ Çalışıyor: ", "✓ Running: ", "✓ Läuft: ") + Blok + "100 – " + Blok + "200" + Dil.T(" dağıtılıyor.", " being handed out.", " wird vergeben."), Yesil);
+            var ornek = new[] {
+                new[] { "100", "Yamaha-RIVAGE-PM10", "00:A0:DE:52:1A:03" },
+                new[] { "101", "Shure-AD4Q-01", "00:0E:DD:4A:7C:11" },
+                new[] { "102", "Shure-AD4Q-02", "00:0E:DD:4A:7C:12" },
+                new[] { "103", "Dante-AVIO-USB", "00:1D:C1:0B:44:2E" },
+                new[] { "104", "REJI-PC", "3C:52:82:6E:90:A1" } };
+            lv.BeginUpdate(); lv.Items.Clear();
+            foreach (var o in ornek)
+                lv.Items.Add(new ListViewItem(new[] { Blok + o[0], o[1], CihazBilgi.Uretici(o[2]), o[2], Dil.T("Süresiz", "Unlimited", "Unbegrenzt") }));
+            lv.EndUpdate();
+            txtLog.Clear();
+            int s = 0;
+            foreach (var o in ornek) txtLog.AppendText("20:14:" + (10 + 7 * s++).ToString("00") + "  DHCPACK " + Blok + o[0] + " → " + o[1] + "\r\n");
+        }
+
         // ---- Durum ve liste ----
         void Durum(string s, Color c) { lblDurum.Text = s; lblDurum.ForeColor = c; }
 
@@ -1894,6 +1949,8 @@ namespace Technoscope
 
             FormClosing += Kapaniyor;
         }
+
+        public void DemoGoster() { SekmeSec(0); paneller[0].DemoGoster(); lblDurum.Text = ""; ActiveControl = null; }
 
         void SekmeSec(int no)
         {
