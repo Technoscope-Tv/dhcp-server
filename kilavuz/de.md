@@ -85,7 +85,9 @@ Beim Start prüft das Programm einmal im Internet, ob es eine neue Version gibt.
 - Läuft der DHCP-Server, ihn zuerst stoppen.
 - Ihre Einstellungen bleiben erhalten.
 - Liegt das Programm in einem Ordner ohne Schreibrecht, öffnet sich die Release-Seite im Browser; dort die neue Zip-Datei laden.
-- Zeigt eine Desktop-Verknüpfung auf die alte exe, die Verknüpfung für die neue exe neu anlegen (der Dateiname enthält die Version).
+- **Nach Updates suchen** unten im Programm prüft jederzeit, ob es eine neue Version gibt.
+- **Desktop-Verknüpfung** legt eine Verknüpfung auf den Desktop. Bei einem Update wird sie auf die neue Version umgestellt.
+
 ## Fehlerbehebung {#sorunlar}
 
 **„Port 67 ist belegt“**

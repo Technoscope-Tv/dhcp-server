@@ -26,8 +26,8 @@ using System.Windows.Forms;
 [assembly: AssemblyCompany("Kamil Özgen · Technoscope")]
 [assembly: AssemblyCopyright("© 2026 Kamil Özgen · Technoscope")]
 [assembly: AssemblyDescription("Dante ve ses ağları için DHCP sunucusu")]
-[assembly: AssemblyVersion("1.7.0.0")]
-[assembly: AssemblyFileVersion("1.7.0.0")]
+[assembly: AssemblyVersion("1.8.0.0")]
+[assembly: AssemblyFileVersion("1.8.0.0")]
 
 namespace Technoscope
 {
@@ -643,12 +643,93 @@ namespace Technoscope
             if (string.Equals(Path.GetFullPath(eski), Path.GetFullPath(Application.ExecutablePath), StringComparison.OrdinalIgnoreCase)) return;
             new Thread(() =>
             {
+                KisayollariDuzelt(eski, Application.ExecutablePath);
                 for (int k = 0; k < 60; k++)
                 {
                     try { if (!File.Exists(eski)) return; File.Delete(eski); return; }
                     catch { Thread.Sleep(500); }
                 }
             }) { IsBackground = true }.Start();
+        }
+
+        // Güncellemeden sonra masaüstündeki kısayollar yeni exe'yi göstersin.
+        // Hedefi eski exe olan ya da aynı klasörde artık olmayan eski bir sürümü (Technoscope_DHCP_Server_vX.Y.exe) gösteren kısayollar çevrilir.
+        internal static void KisayollariDuzelt(string eski, string yeni)
+        {
+            try
+            {
+                var t = Type.GetTypeFromProgID("WScript.Shell");
+                if (t == null) return;
+                string yeniTam = Path.GetFullPath(yeni), eskiTam = Path.GetFullPath(eski), klasor = Path.GetDirectoryName(yeniTam);
+                Func<string, string> kok = ad => Regex.Replace(Path.GetFileNameWithoutExtension(ad), @"_v\d+(\.\d+)*(_yeni)?$", "", RegexOptions.IgnoreCase);
+                string urun = kok(yeniTam);
+                Func<string, bool> eskiMi = h =>
+                {
+                    if (string.IsNullOrEmpty(h)) return false;
+                    string tam = Path.GetFullPath(h);
+                    if (string.Equals(tam, yeniTam, StringComparison.OrdinalIgnoreCase)) return false;
+                    if (string.Equals(tam, eskiTam, StringComparison.OrdinalIgnoreCase)) return true;
+                    return string.Equals(Path.GetDirectoryName(tam), klasor, StringComparison.OrdinalIgnoreCase)
+                        && tam.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) && urun != "" && string.Equals(kok(tam), urun, StringComparison.OrdinalIgnoreCase) && !File.Exists(tam);
+                };
+                object kabuk = Activator.CreateInstance(t);
+                try
+                {
+                    foreach (var d in new[] { Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), Environment.GetFolderPath(Environment.SpecialFolder.CommonDesktopDirectory) })
+                    {
+                        if (string.IsNullOrEmpty(d) || !Directory.Exists(d)) continue;
+                        foreach (var dosya in Directory.GetFiles(d, "*.lnk"))
+                        {
+                            object k = null;
+                            try
+                            {
+                                k = t.InvokeMember("CreateShortcut", BindingFlags.InvokeMethod, null, kabuk, new object[] { dosya });
+                                var kt = k.GetType();
+                                string hedef = kt.InvokeMember("TargetPath", BindingFlags.GetProperty, null, k, null) as string;
+                                if (!eskiMi(hedef)) continue;
+                                kt.InvokeMember("TargetPath", BindingFlags.SetProperty, null, k, new object[] { yeniTam });
+                                kt.InvokeMember("WorkingDirectory", BindingFlags.SetProperty, null, k, new object[] { klasor });
+                                string ikon = kt.InvokeMember("IconLocation", BindingFlags.GetProperty, null, k, null) as string ?? "";
+                                int virgul = ikon.LastIndexOf(',');
+                                string ikonDosya = virgul >= 0 ? ikon.Substring(0, virgul) : ikon;
+                                if (ikonDosya.Trim() == "" || eskiMi(ikonDosya.Trim()))
+                                    kt.InvokeMember("IconLocation", BindingFlags.SetProperty, null, k, new object[] { yeniTam + ",0" });
+                                kt.InvokeMember("Save", BindingFlags.InvokeMethod, null, k, null);
+                            }
+                            catch { }   // ortak masaüstü yönetici izni ister; olmazsa geç
+                            finally { if (k != null) try { Marshal.ReleaseComObject(k); } catch { } }
+                        }
+                    }
+                }
+                finally { try { Marshal.ReleaseComObject(kabuk); } catch { } }
+            }
+            catch { }
+        }
+
+        // Masaüstünde "Technoscope DHCP Server" adlı kısayol; varsa yeni exe'ye çevrilir (ikincisi açılmaz)
+        public static string MasaustuKisayolu()
+        {
+            var t = Type.GetTypeFromProgID("WScript.Shell");
+            if (t == null) throw new Exception("WScript.Shell");
+            string exe = Path.GetFullPath(Application.ExecutablePath);
+            string yol = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "Technoscope DHCP Server.lnk");
+            object kabuk = Activator.CreateInstance(t), k = null;
+            try
+            {
+                k = t.InvokeMember("CreateShortcut", BindingFlags.InvokeMethod, null, kabuk, new object[] { yol });
+                var kt = k.GetType();
+                kt.InvokeMember("TargetPath", BindingFlags.SetProperty, null, k, new object[] { exe });
+                kt.InvokeMember("WorkingDirectory", BindingFlags.SetProperty, null, k, new object[] { Path.GetDirectoryName(exe) });
+                kt.InvokeMember("IconLocation", BindingFlags.SetProperty, null, k, new object[] { exe + ",0" });
+                kt.InvokeMember("Description", BindingFlags.SetProperty, null, k, new object[] { "Technoscope DHCP Server" });
+                kt.InvokeMember("Save", BindingFlags.InvokeMethod, null, k, null);
+            }
+            finally
+            {
+                if (k != null) try { Marshal.ReleaseComObject(k); } catch { }
+                try { Marshal.ReleaseComObject(kabuk); } catch { }
+            }
+            return yol;
         }
 
         // Başlıktaki "by Kamil Özgen · Technoscope" yazısının yerine bağlantıyı koyar
@@ -700,28 +781,59 @@ namespace Technoscope
 
         static void Sor()
         {
-            try
-            {
-                var r = Istek("https://api.github.com/repos/" + Repo + "/releases/latest", 8000);
-                r.Accept = "application/vnd.github+json";
-                string j;
-                using (var y = r.GetResponse())
-                using (var s = new StreamReader(y.GetResponseStream(), Encoding.UTF8)) j = s.ReadToEnd();
-                var m = Regex.Match(j, "\"tag_name\"\\s*:\\s*\"v?(\\d+)\\.(\\d+)");
-                if (!m.Success) return;
-                int maj = int.Parse(m.Groups[1].Value), min = int.Parse(m.Groups[2].Value);
-                var bu = Assembly.GetExecutingAssembly().GetName().Version;
-                if (maj < bu.Major || (maj == bu.Major && min <= bu.Minor)) return;
-                var z = Regex.Match(j, "\"browser_download_url\"\\s*:\\s*\"([^\"]+\\.zip)\"");
-                var h = Regex.Match(j, "\"html_url\"\\s*:\\s*\"([^\"]+/releases/tag/[^\"]+)\"");
-                zipAdres = z.Success ? z.Groups[1].Value : null;
-                sayfaAdres = h.Success ? h.Groups[1].Value : "https://github.com/" + Repo + "/releases/latest";
-                yeniSurum = maj + "." + min;
-                Action a;
-                lock (kilit) a = bulundu;
-                if (a != null) a();
-            }
+            try { Bak(); }
             catch { } // İnternet yoksa sessizce geç
+        }
+
+        // true: yeni sürüm var; false: güncel; GitHub'a ulaşılamazsa hata fırlatır
+        internal static bool Bak()
+        {
+            var r = Istek("https://api.github.com/repos/" + Repo + "/releases/latest", 8000);
+            r.Accept = "application/vnd.github+json";
+            string j;
+            using (var y = r.GetResponse())
+            using (var s = new StreamReader(y.GetResponseStream(), Encoding.UTF8)) j = s.ReadToEnd();
+            var m = Regex.Match(j, "\"tag_name\"\\s*:\\s*\"v?(\\d+)\\.(\\d+)");
+            if (!m.Success) throw new Exception("tag_name");
+            int maj = int.Parse(m.Groups[1].Value), min = int.Parse(m.Groups[2].Value);
+            var bu = Assembly.GetExecutingAssembly().GetName().Version;
+            if (maj < bu.Major || (maj == bu.Major && min <= bu.Minor)) return false;
+            var z = Regex.Match(j, "\"browser_download_url\"\\s*:\\s*\"([^\"]+\\.zip)\"");
+            var h = Regex.Match(j, "\"html_url\"\\s*:\\s*\"([^\"]+/releases/tag/[^\"]+)\"");
+            zipAdres = z.Success ? z.Groups[1].Value : null;
+            sayfaAdres = h.Success ? h.Groups[1].Value : "https://github.com/" + Repo + "/releases/latest";
+            yeniSurum = maj + "." + min;
+            Action a;
+            lock (kilit) a = bulundu;
+            if (a != null) a();
+            return true;
+        }
+
+        // Program açıkken elle denetleme (alttaki düğme)
+        public static void Denetle(Form f, Control btn, Func<bool> mesgul, string baslik, string mesgulYazi)
+        {
+            if (indiriliyor || TestModu()) return;
+            string yazi = btn.Text;
+            btn.Enabled = false;
+            btn.Text = Dil.T("Denetleniyor…", "Checking…", "Wird geprüft…");
+            new Thread(() =>
+            {
+                bool yeni = false; string hata = null;
+                try { yeni = Bak(); }
+                catch (Exception ex) { hata = ex.Message; }
+                try
+                {
+                    f.BeginInvoke((Action)(() =>
+                    {
+                        if (btn.IsDisposed) return;
+                        btn.Text = yazi; btn.Enabled = true;
+                        if (hata != null) MessageBox.Show(f, Dil.T("Güncelleme denetlenemedi:\n", "Could not check for updates:\n", "Die Update-Prüfung ist fehlgeschlagen:\n") + hata, baslik, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        else if (!yeni) MessageBox.Show(f, Dil.T("Güncel sürümdesiniz: v", "You have the latest version: v", "Sie haben die neueste Version: v") + Assembly.GetExecutingAssembly().GetName().Version.ToString(2), baslik, MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        else Tikla(f, btn, mesgul, baslik, mesgulYazi);
+                    }));
+                }
+                catch { }
+            }) { IsBackground = true }.Start();
         }
 
         static void SayfayiAc()
@@ -741,7 +853,7 @@ namespace Technoscope
             catch { return false; }
         }
 
-        static void Tikla(Form f, LinkLabel lnk, Func<bool> mesgul, string baslik, string mesgulYazi)
+        static void Tikla(Form f, Control lnk, Func<bool> mesgul, string baslik, string mesgulYazi)
         {
             if (indiriliyor) return;
             if (mesgul != null && mesgul()) { MessageBox.Show(f, mesgulYazi, baslik, MessageBoxButtons.OK, MessageBoxIcon.Information); return; }
@@ -792,7 +904,7 @@ namespace Technoscope
             }) { IsBackground = true }.Start();
         }
 
-        static void Bitti(Form f, LinkLabel lnk, string eskiYazi, string yeniExe, string hata, string exe, Func<bool> mesgul, string baslik, string mesgulYazi)
+        static void Bitti(Form f, Control lnk, string eskiYazi, string yeniExe, string hata, string exe, Func<bool> mesgul, string baslik, string mesgulYazi)
         {
             indiriliyor = false;
             if (!lnk.IsDisposed) { lnk.Text = eskiYazi; lnk.Enabled = true; }
@@ -830,6 +942,7 @@ namespace Technoscope
         static void Main()
         {
             { var ar = Environment.GetCommandLineArgs(); if (ar.Length > 2 && ar[1] == "--ekran") { Environment.Exit(EkranGoruntusu(ar.Skip(1).ToArray())); return; } }
+            if (Environment.GetCommandLineArgs().Contains("--selftest")) { Environment.Exit(KisayolTesti()); return; }
             Dil.Yukle(AnaForm.AyarDosyasi);
             if (!IsAdmin())
             {
@@ -849,6 +962,31 @@ namespace Technoscope
             Tema.Yukle(AnaForm.AyarDosyasi);
             Guncelleme.EskiyiSil();
             do { Yeniden = false; Application.Run(new AnaForm()); } while (Yeniden);
+        }
+
+        // Derleme sırasında çalışır (--selftest): kısayol açılıyor mu, güncellemeden sonra yeni exe'ye dönüyor mu, sürüm sorgusu çalışıyor mu
+        static int KisayolTesti()
+        {
+            string yol = null;
+            try
+            {
+                string exe = Path.GetFullPath(Application.ExecutablePath), yeni = Path.Combine(Path.GetDirectoryName(exe), "Technoscope_DHCP_Server_v99.0.exe");
+                yol = Guncelleme.MasaustuKisayolu();
+                if (!string.Equals(KisayolHedefi(yol), exe, StringComparison.OrdinalIgnoreCase)) return 2;
+                var t = new Thread(() => Guncelleme.KisayollariDuzelt(exe, yeni));
+                t.Start(); t.Join();
+                if (!string.Equals(KisayolHedefi(yol), yeni, StringComparison.OrdinalIgnoreCase)) return 3;
+            }
+            catch { return 1; }
+            finally { try { if (yol != null) File.Delete(yol); } catch { } }
+            try { Guncelleme.Bak(); return 0; } catch { return 10; } // 10: GitHub'a ulaşılamadı
+        }
+
+        static string KisayolHedefi(string yol)
+        {
+            var t = Type.GetTypeFromProgID("WScript.Shell");
+            object k = t.InvokeMember("CreateShortcut", BindingFlags.InvokeMethod, null, Activator.CreateInstance(t), new object[] { yol });
+            return k.GetType().InvokeMember("TargetPath", BindingFlags.GetProperty, null, k, null) as string;
         }
 
         // Web sitesi için örnek verili ekran görüntüsü:  --ekran dosya.png tr|en|de acik|koyu
@@ -1895,7 +2033,9 @@ namespace Technoscope
             header.Controls.Add(new Label { Text = Dil.T("Dante ve ses ağları için otomatik IP dağıtıcı", "Automatic IP server for Dante and audio networks", "Automatische IP-Vergabe für Dante- und Audionetze"), Location = new Point(129, 64), AutoSize = true, ForeColor = AcikMavi, Font = new Font("Segoe UI", 10.5f), BackColor = Koyu });
             var lblBy = new Label { Text = "by Kamil Özgen  ·  Technoscope  ·  v" + Assembly.GetExecutingAssembly().GetName().Version.ToString(2), Location = new Point(129, 86), AutoSize = true, ForeColor = Color.FromArgb(120, 140, 170), Font = new Font("Segoe UI", 9f), BackColor = Koyu };
             header.Controls.Add(lblBy);
-            Guncelleme.Bagla(this, lblBy, () => paneller.Any(p => p.Srv != null), Baslik, Dil.T("Güncellemeden önce DHCP sunucusunu durdurun.", "Stop the DHCP server before updating.", "Vor dem Aktualisieren bitte den DHCP-Server stoppen."));
+            Func<bool> mesgul = () => paneller.Any(p => p.Srv != null);
+            string mesgulYazi = Dil.T("Güncellemeden önce DHCP sunucusunu durdurun.", "Stop the DHCP server before updating.", "Vor dem Aktualisieren bitte den DHCP-Server stoppen.");
+            Guncelleme.Bagla(this, lblBy, mesgul, Baslik, mesgulYazi);
 
             // ---- Açıklama ----
             Controls.Add(new Label
@@ -1941,8 +2081,26 @@ namespace Technoscope
             }
 
             // ---- Alt satır ----
-            lblDurum = new Label { Location = new Point(16, 782), Size = new Size(560, 22), ForeColor = Metin };
+            lblDurum = new Label { Location = new Point(16, 782), Size = new Size(260, 22), ForeColor = Metin, AutoEllipsis = true };
             Controls.Add(lblDurum);
+            var btnKisayol = new Button { Text = Dil.T("Masaüstü kısayolu", "Desktop shortcut", "Desktop-Verknüpfung"), Location = new Point(280, 776), Size = new Size(156, 32), FlatStyle = FlatStyle.System };
+            btnKisayol.Click += (o, e) =>
+            {
+                try
+                {
+                    Guncelleme.MasaustuKisayolu();
+                    MessageBox.Show(this, Dil.T("Kısayol masaüstüne kondu. Program güncellenince kısayol da yeni sürüme geçer.", "The shortcut is on your desktop. It follows the program when you update.", "Die Verknüpfung liegt auf dem Desktop. Sie wird bei Updates mit umgestellt."),
+                        Baslik, MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show(this, Dil.T("Kısayol oluşturulamadı:\n", "The shortcut could not be created:\n", "Die Verknüpfung konnte nicht erstellt werden:\n") + ex.Message, Baslik, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                }
+            };
+            Controls.Add(btnKisayol);
+            var btnDenetle = new Button { Text = Dil.T("Güncellemeleri denetle", "Check for updates", "Nach Updates suchen"), Location = new Point(442, 776), Size = new Size(156, 32), FlatStyle = FlatStyle.System };
+            btnDenetle.Click += (o, e) => Guncelleme.Denetle(this, btnDenetle, mesgul, Baslik, mesgulYazi);
+            Controls.Add(btnDenetle);
             var btnKapat = new Button { Text = Dil.T("Kapat", "Close", "Schließen"), Location = new Point(604, 776), Size = new Size(104, 32), FlatStyle = FlatStyle.System };
             btnKapat.Click += (o, e) => Close();
             Controls.Add(btnKapat);
@@ -2141,7 +2299,7 @@ namespace Technoscope
                            "\nWindows: " + Environment.OSVersion.Version;
             try { Clipboard.SetText(MailAdres); } catch { }
             Ac("mailto:" + MailAdres + "?subject=" + Uri.EscapeDataString(konu) + "&body=" + Uri.EscapeDataString(govde.Replace("\n", "\r\n")));
-            lblDurum.Text = Dil.T("Mail adresi kopyalandı: ", "Email address copied: ", "E-Mail-Adresse kopiert: ") + MailAdres;
+            lblDurum.Text = Dil.T("Kopyalandı: ", "Copied: ", "Kopiert: ") + MailAdres;
         }
     }
 }

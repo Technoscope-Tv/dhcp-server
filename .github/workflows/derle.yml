@@ -38,6 +38,13 @@ jobs:
           "ZIP=${ad}_$v.zip" >> $env:GITHUB_ENV
           "SURUM=$v" >> $env:GITHUB_ENV
           "EXE=$exe" >> $env:GITHUB_ENV
+      - name: Kısayol ve güncelleme denetimi testi
+        shell: pwsh
+        run: |
+          $p = Start-Process -FilePath ".\$env:EXE" -ArgumentList "--selftest" -Wait -PassThru
+          "Sonuç: $($p.ExitCode)"
+          if ($p.ExitCode -eq 10) { "::warning::GitHub sürüm sorgusu cevap vermedi" }
+          elseif ($p.ExitCode -ne 0) { throw "Kısayol testi başarısız" }
       - name: Ekran görüntüleri
         shell: pwsh
         continue-on-error: true
