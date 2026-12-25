@@ -85,8 +85,8 @@ Program açılışta internetten yeni sürüm olup olmadığına bir kez bakar. 
 - DHCP sunucusu çalışıyorsa önce durdurun.
 - Ayarlarınız korunur.
 - Program yazılamayan bir klasördeyse sürüm sayfası tarayıcıda açılır; yeni zip'i oradan indirin.
-- Programın altındaki **Güncellemeleri denetle** düğmesi istediğiniz an yeni sürüme bakar.
-- **Masaüstü kısayolu** düğmesi masaüstüne kısayol koyar. Program güncellenince kısayol da yeni sürüme geçer.
+- Sağ üstteki **Güncellemeleri denetle** bağlantısı istediğiniz an yeni sürüme bakar.
+- Alttaki **Masaüstüne kısayol oluştur** düğmesi masaüstüne kısayol koyar. Program güncellenince kısayol da yeni sürüme geçer.
 
 ## Sorun giderme {#sorunlar}
 

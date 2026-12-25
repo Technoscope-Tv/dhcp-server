@@ -85,8 +85,8 @@ When it starts, the program checks once on the internet whether a new version ex
 - If the DHCP server is running, stop it first.
 - Your settings are kept.
 - If the program is in a folder it cannot write to, the release page opens in your browser; download the new zip there.
-- **Check for updates** at the bottom of the program looks for a new version whenever you like.
-- **Desktop shortcut** puts a shortcut on your desktop. When the program is updated, the shortcut follows the new version.
+- **Check for updates** at the top right looks for a new version whenever you like.
+- **Create desktop shortcut** at the bottom puts a shortcut on your desktop. When the program is updated, the shortcut follows the new version.
 
 ## Troubleshooting {#sorunlar}
 

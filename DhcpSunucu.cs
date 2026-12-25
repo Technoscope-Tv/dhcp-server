@@ -26,8 +26,8 @@ using System.Windows.Forms;
 [assembly: AssemblyCompany("Kamil Özgen · Technoscope")]
 [assembly: AssemblyCopyright("© 2026 Kamil Özgen · Technoscope")]
 [assembly: AssemblyDescription("Dante ve ses ağları için DHCP sunucusu")]
-[assembly: AssemblyVersion("1.8.0.0")]
-[assembly: AssemblyFileVersion("1.8.0.0")]
+[assembly: AssemblyVersion("1.9.0.0")]
+[assembly: AssemblyFileVersion("1.9.0.0")]
 
 namespace Technoscope
 {
@@ -809,7 +809,7 @@ namespace Technoscope
             return true;
         }
 
-        // Program açıkken elle denetleme (alttaki düğme)
+        // Program açıkken elle denetleme (sağ üstteki bağlantı)
         public static void Denetle(Form f, Control btn, Func<bool> mesgul, string baslik, string mesgulYazi)
         {
             if (indiriliyor || TestModu()) return;
@@ -829,7 +829,12 @@ namespace Technoscope
                         btn.Text = yazi; btn.Enabled = true;
                         if (hata != null) MessageBox.Show(f, Dil.T("Güncelleme denetlenemedi:\n", "Could not check for updates:\n", "Die Update-Prüfung ist fehlgeschlagen:\n") + hata, baslik, MessageBoxButtons.OK, MessageBoxIcon.Warning);
                         else if (!yeni) MessageBox.Show(f, Dil.T("Güncel sürümdesiniz: v", "You have the latest version: v", "Sie haben die neueste Version: v") + Assembly.GetExecutingAssembly().GetName().Version.ToString(2), baslik, MessageBoxButtons.OK, MessageBoxIcon.Information);
-                        else Tikla(f, btn, mesgul, baslik, mesgulYazi);
+                        else
+                        {
+                            Action a; lock (kilit) a = bulundu;
+                            if (a != null) a(); // sarı bağlantı da görünsün
+                            Tikla(f, btn, mesgul, baslik, mesgulYazi);
+                        }
                     }));
                 }
                 catch { }
@@ -2036,6 +2041,11 @@ namespace Technoscope
             Func<bool> mesgul = () => paneller.Any(p => p.Srv != null);
             string mesgulYazi = Dil.T("Güncellemeden önce DHCP sunucusunu durdurun.", "Stop the DHCP server before updating.", "Vor dem Aktualisieren bitte den DHCP-Server stoppen.");
             Guncelleme.Bagla(this, lblBy, mesgul, Baslik, mesgulYazi);
+            // Sağ üstte, İletişim ve GitHub'ın yanında (Canlı Altyazı'daki gibi)
+            var lnkGuncelle = new LinkLabel { Text = Dil.T("Güncellemeleri denetle", "Check for updates", "Nach Updates suchen"), AutoSize = true, Location = new Point(610, 88), BackColor = Koyu, LinkColor = AcikMavi, ActiveLinkColor = Color.White, LinkBehavior = LinkBehavior.HoverUnderline, Font = new Font("Segoe UI", 9f) };
+            lnkGuncelle.LinkClicked += (o, e) => Guncelleme.Denetle(this, lnkGuncelle, mesgul, Baslik, mesgulYazi);
+            header.Controls.Add(lnkGuncelle);
+            lnkGuncelle.Left = 610 - lnkGuncelle.PreferredWidth - 14;
 
             // ---- Açıklama ----
             Controls.Add(new Label
@@ -2081,26 +2091,23 @@ namespace Technoscope
             }
 
             // ---- Alt satır ----
-            lblDurum = new Label { Location = new Point(16, 782), Size = new Size(260, 22), ForeColor = Metin, AutoEllipsis = true };
+            lblDurum = new Label { Location = new Point(16, 782), Size = new Size(350, 22), ForeColor = Metin, AutoEllipsis = true };
             Controls.Add(lblDurum);
-            var btnKisayol = new Button { Text = Dil.T("Masaüstü kısayolu", "Desktop shortcut", "Desktop-Verknüpfung"), Location = new Point(280, 776), Size = new Size(156, 32), FlatStyle = FlatStyle.System };
+            var btnKisayol = new Button { Text = Dil.T("Masaüstüne kısayol oluştur", "Create desktop shortcut", "Desktop-Verknüpfung"), Location = new Point(374, 776), Size = new Size(220, 32), FlatStyle = FlatStyle.System };
+            new ToolTip().SetToolTip(btnKisayol, Dil.T("Güncellemeden sonra kısayol kendiliğinden yeni sürümü açar.", "After an update the shortcut opens the new version by itself.", "Nach einem Update öffnet die Verknüpfung von selbst die neue Version."));
             btnKisayol.Click += (o, e) =>
             {
                 try
                 {
                     Guncelleme.MasaustuKisayolu();
-                    MessageBox.Show(this, Dil.T("Kısayol masaüstüne kondu. Program güncellenince kısayol da yeni sürüme geçer.", "The shortcut is on your desktop. It follows the program when you update.", "Die Verknüpfung liegt auf dem Desktop. Sie wird bei Updates mit umgestellt."),
-                        Baslik, MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    lblDurum.Text = Dil.T("Masaüstüne kısayol kondu.", "Shortcut placed on the desktop.", "Verknüpfung auf dem Desktop angelegt.");
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show(this, Dil.T("Kısayol oluşturulamadı:\n", "The shortcut could not be created:\n", "Die Verknüpfung konnte nicht erstellt werden:\n") + ex.Message, Baslik, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    MessageBox.Show(this, Dil.T("Kısayol oluşturulamadı:\n", "The shortcut could not be created:\n", "Die Verknüpfung konnte nicht angelegt werden:\n") + (ex.InnerException ?? ex).Message, Baslik, MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 }
             };
             Controls.Add(btnKisayol);
-            var btnDenetle = new Button { Text = Dil.T("Güncellemeleri denetle", "Check for updates", "Nach Updates suchen"), Location = new Point(442, 776), Size = new Size(156, 32), FlatStyle = FlatStyle.System };
-            btnDenetle.Click += (o, e) => Guncelleme.Denetle(this, btnDenetle, mesgul, Baslik, mesgulYazi);
-            Controls.Add(btnDenetle);
             var btnKapat = new Button { Text = Dil.T("Kapat", "Close", "Schließen"), Location = new Point(604, 776), Size = new Size(104, 32), FlatStyle = FlatStyle.System };
             btnKapat.Click += (o, e) => Close();
             Controls.Add(btnKapat);
@@ -2299,7 +2306,7 @@ namespace Technoscope
                            "\nWindows: " + Environment.OSVersion.Version;
             try { Clipboard.SetText(MailAdres); } catch { }
             Ac("mailto:" + MailAdres + "?subject=" + Uri.EscapeDataString(konu) + "&body=" + Uri.EscapeDataString(govde.Replace("\n", "\r\n")));
-            lblDurum.Text = Dil.T("Kopyalandı: ", "Copied: ", "Kopiert: ") + MailAdres;
+            lblDurum.Text = Dil.T("Mail adresi kopyalandı: ", "Email address copied: ", "E-Mail-Adresse kopiert: ") + MailAdres;
         }
     }
 }
