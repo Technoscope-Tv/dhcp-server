@@ -86,7 +86,9 @@ Beim Start prüft das Programm einmal im Internet, ob es eine neue Version gibt.
 - Ihre Einstellungen bleiben erhalten.
 - Liegt das Programm in einem Ordner ohne Schreibrecht, öffnet sich die Release-Seite im Browser; dort die neue Zip-Datei laden.
 - **Nach Updates suchen** oben rechts prüft jederzeit, ob es eine neue Version gibt.
-- **Desktop-Verknüpfung** unten legt eine Verknüpfung auf den Desktop. Bei einem Update wird sie auf die neue Version umgestellt.
+- **Desktop-Verknüpfung** unten legt eine Verknüpfung **DHCP** auf den Desktop. Bei einem Update wird sie auf die neue Version umgestellt.
+- Ist **Schließen: neben der Uhr weiterlaufen** angehakt, läuft das Programm nach dem Schließen neben der Uhr weiter. Ein Klick auf das Symbol holt das Fenster zurück; Rechtsklick für **Beenden**.
+- Das Programm öffnet sich nicht zweimal; das offene Fenster kommt nach vorne.
 
 ## Fehlerbehebung {#sorunlar}
 

@@ -86,7 +86,9 @@ When it starts, the program checks once on the internet whether a new version ex
 - Your settings are kept.
 - If the program is in a folder it cannot write to, the release page opens in your browser; download the new zip there.
 - **Check for updates** at the top right looks for a new version whenever you like.
-- **Create desktop shortcut** at the bottom puts a shortcut on your desktop. When the program is updated, the shortcut follows the new version.
+- **Create desktop shortcut** at the bottom puts a shortcut named **DHCP** on your desktop. When the program is updated, the shortcut follows the new version.
+- With **Close button keeps it running next to the clock** ticked, closing the window leaves the program running next to the clock. Click the icon to bring it back; right-click for **Exit**.
+- The program does not open twice; the running window comes to the front.
 
 ## Troubleshooting {#sorunlar}
 

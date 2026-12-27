@@ -86,7 +86,9 @@ Program açılışta internetten yeni sürüm olup olmadığına bir kez bakar. 
 - Ayarlarınız korunur.
 - Program yazılamayan bir klasördeyse sürüm sayfası tarayıcıda açılır; yeni zip'i oradan indirin.
 - Sağ üstteki **Güncellemeleri denetle** bağlantısı istediğiniz an yeni sürüme bakar.
-- Alttaki **Masaüstüne kısayol oluştur** düğmesi masaüstüne kısayol koyar. Program güncellenince kısayol da yeni sürüme geçer.
+- Alttaki **Masaüstüne kısayol oluştur** düğmesi masaüstüne **DHCP** adlı kısayol koyar. Program güncellenince kısayol da yeni sürüme geçer.
+- **Çarpıya basınca kapanmasın, saatin yanında çalışsın** kutusu işaretliyse pencereyi çarpıyla kapatınca program saatin yanında çalışmaya devam eder. Simgeye tıklayınca pencere gelir, sağ tıkta **Çıkış** vardır.
+- Program ikinci kez açılmaz; açık olan pencere öne gelir.
 
 ## Sorun giderme {#sorunlar}
 
