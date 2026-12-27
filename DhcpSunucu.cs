@@ -26,8 +26,8 @@ using System.Windows.Forms;
 [assembly: AssemblyCompany("Kamil Özgen · Technoscope")]
 [assembly: AssemblyCopyright("© 2026 Kamil Özgen · Technoscope")]
 [assembly: AssemblyDescription("Dante ve ses ağları için DHCP sunucusu")]
-[assembly: AssemblyVersion("2.0.0.0")]
-[assembly: AssemblyFileVersion("2.0.0.0")]
+[assembly: AssemblyVersion("3.0.0.0")]
+[assembly: AssemblyFileVersion("3.0.0.0")]
 
 namespace Technoscope
 {
@@ -60,6 +60,7 @@ namespace Technoscope
     {
         public static bool Koyu;
         public static bool Tepsi;   // çarpıya basınca saatin yanında çalışsın
+        public static bool AcilisTepsi;   // Windows açılışında saatin yanında başlasın
 
         public static Color Zemin { get { return Koyu ? Color.FromArgb(28, 30, 34) : Color.FromArgb(244, 247, 251); } }
         public static Color Yuzey { get { return Koyu ? Color.FromArgb(38, 41, 46) : Color.White; } }
@@ -80,6 +81,7 @@ namespace Technoscope
         {
             Koyu = false;
             Tepsi = false;
+            AcilisTepsi = false;
             try
             {
                 using (var k = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize"))
@@ -96,6 +98,7 @@ namespace Technoscope
                     {
                         if (s.StartsWith("AYAR|tema|")) Koyu = s.Substring(10) == "koyu";
                         if (s.StartsWith("AYAR|tepsi|")) Tepsi = s == "AYAR|tepsi|1";
+                        if (s.StartsWith("AYAR|acilis|")) AcilisTepsi = s == "AYAR|acilis|1";
                     }
             }
             catch { }
@@ -624,6 +627,54 @@ namespace Technoscope
     // Açılışta GitHub'daki son sürüme bir kez bakar. Yeni sürüm varsa başlıkta sarı bir bağlantı gösterir.
     // Asla kendiliğinden kurmaz: kullanıcı "Güncelle"ye basıp onaylarsa zip'i indirir, yeni exe'yi aynı klasöre koyar,
     // yeni programı açar ve eski exe'yi sildirir. Ayarlar (%APPDATA%) olduğu gibi kalır.
+    // Windows ile başlat: program yönetici izni istediği için "Çalıştır" kaydı yerine oturum açılışında
+    // en yüksek yetkiyle çalışan bir zamanlanmış görev kullanılır (her açılışta izin sorusu çıkmaz)
+    static class WindowsBaslat
+    {
+        internal static string Gorev = "Technoscope DHCP";
+        public const string Arg = "--acilis";   // programı Windows'un açtığını belli eder
+
+        static string Kayit()
+        {
+            var sb = new StringBuilder();
+            return Ag.Calistir("schtasks.exe", "/query /tn \"" + Gorev + "\" /xml", sb) == 0 ? sb.ToString() : null;
+        }
+        public static bool Acik { get { return Kayit() != null; } }
+
+        public static void Ayarla(bool ac)
+        {
+            var sb = new StringBuilder();
+            if (!ac)
+            {
+                if (Acik && Ag.Calistir("schtasks.exe", "/delete /f /tn \"" + Gorev + "\"", sb) != 0) throw new Exception(sb.ToString().Trim());
+                return;
+            }
+            string kim = System.Security.SecurityElement.Escape(WindowsIdentity.GetCurrent().Name);
+            string xml = "<?xml version=\"1.0\" encoding=\"UTF-16\"?>\r\n<Task version=\"1.2\" xmlns=\"http://schemas.microsoft.com/windows/2004/02/mit/task\">" +
+                "<RegistrationInfo><Author>Technoscope</Author></RegistrationInfo>" +
+                "<Triggers><LogonTrigger><Enabled>true</Enabled><UserId>" + kim + "</UserId></LogonTrigger></Triggers>" +
+                "<Principals><Principal id=\"Author\"><UserId>" + kim + "</UserId><LogonType>InteractiveToken</LogonType><RunLevel>HighestAvailable</RunLevel></Principal></Principals>" +
+                "<Settings><MultipleInstancesPolicy>IgnoreNew</MultipleInstancesPolicy><DisallowStartIfOnBatteries>false</DisallowStartIfOnBatteries><StopIfGoingOnBatteries>false</StopIfGoingOnBatteries>" +
+                "<Enabled>true</Enabled><ExecutionTimeLimit>PT0S</ExecutionTimeLimit></Settings>" +
+                "<Actions Context=\"Author\"><Exec><Command>" + System.Security.SecurityElement.Escape(Application.ExecutablePath) + "</Command><Arguments>" + Arg + "</Arguments></Exec></Actions></Task>";
+            string dosya = Path.Combine(Path.GetTempPath(), "technoscope-gorev-" + Guid.NewGuid().ToString("N") + ".xml");
+            File.WriteAllText(dosya, xml, Encoding.Unicode);
+            try { if (Ag.Calistir("schtasks.exe", "/create /f /tn \"" + Gorev + "\" /xml \"" + dosya + "\"", sb) != 0) throw new Exception(sb.ToString().Trim()); }
+            finally { try { File.Delete(dosya); } catch { } }
+        }
+
+        // Güncelleme exe'nin adını değiştirir: görev başka bir dosyayı gösteriyorsa bu exe'ye çevrilir
+        public static void Duzelt()
+        {
+            try
+            {
+                var k = Kayit();
+                if (k != null && k.IndexOf(Path.GetFileName(Application.ExecutablePath), StringComparison.OrdinalIgnoreCase) < 0) Ayarla(true);
+            }
+            catch { }
+        }
+    }
+
     static class Guncelleme
     {
         const string Repo = "Technoscope-Tv/dhcp-server";
@@ -632,7 +683,7 @@ namespace Technoscope
         static string yeniSurum, zipAdres, sayfaAdres;
         static Action bulundu;
 
-        static bool TestModu()
+        internal static bool TestModu()
         {
             foreach (var a in Environment.GetCommandLineArgs()) if (a == "--selftest" || a == "--ekran") return true;
             return false;
@@ -960,6 +1011,7 @@ namespace Technoscope
     static class Program
     {
         public static bool Yeniden;
+        public static bool Acilista;  // Windows açılışında saatin yanında başlanacak
         public static Point? SonKonum;
         [DllImport("user32.dll")] static extern bool SetProcessDPIAware();
 
@@ -987,6 +1039,8 @@ namespace Technoscope
             if (!TekKopya()) return;
             Tema.Yukle(AnaForm.AyarDosyasi);
             Guncelleme.EskiyiSil();
+            new Thread(WindowsBaslat.Duzelt) { IsBackground = true }.Start();
+            Acilista = Tema.AcilisTepsi && Environment.GetCommandLineArgs().Contains(WindowsBaslat.Arg);
             do { Yeniden = false; Application.Run(new AnaForm()); } while (Yeniden);
         }
 
@@ -1035,6 +1089,8 @@ namespace Technoscope
                 if (!TekKopya() || TekKopya() || !Goster.WaitOne(0)) return 5;
                 int sonuc = TepsiTesti();
                 if (sonuc != 0) return sonuc;
+                sonuc = AcilisTesti();
+                if (sonuc != 0) return sonuc;
             }
             catch { return 1; }
             finally { try { Directory.Delete(klasor, true); } catch { } }
@@ -1057,6 +1113,34 @@ namespace Technoscope
                 Tema.Tepsi = false;
                 f.Close(); Application.DoEvents();
                 return f.IsDisposed ? 0 : 9;
+            }
+        }
+
+        // Zamanlanmış görev kuruluyor/kaldırılıyor mu; açılışta pencere gizli mi başlıyor
+        static int AcilisTesti()
+        {
+            WindowsBaslat.Gorev = "Technoscope DHCP sinama";
+            try
+            {
+                WindowsBaslat.Ayarla(true);
+                var sb = new StringBuilder();
+                if (Ag.Calistir("schtasks.exe", "/query /tn \"" + WindowsBaslat.Gorev + "\" /xml", sb) != 0) return 11;
+                string x = sb.ToString();
+                if (x.IndexOf(Path.GetFileName(Application.ExecutablePath), StringComparison.OrdinalIgnoreCase) < 0 || !x.Contains(WindowsBaslat.Arg) || !x.Contains("HighestAvailable")) return 12;
+                WindowsBaslat.Ayarla(false);
+                if (WindowsBaslat.Acik) return 13;
+            }
+            finally { try { WindowsBaslat.Ayarla(false); } catch { } }
+            using (var f = new AnaForm())
+            {
+                Acilista = true;
+                f.Show(); Application.DoEvents();
+                if (f.Visible) return 14;
+                Goster.Set();
+                for (int i = 0; i < 40 && !f.Visible; i++) { Application.DoEvents(); Thread.Sleep(50); }
+                if (!f.Visible) return 15;
+                f.Close(); Application.DoEvents();
+                return f.IsDisposed ? 0 : 16;
             }
         }
 
@@ -2165,7 +2249,7 @@ namespace Technoscope
             }
 
             // ---- Alt satır ----
-            lblDurum = new Label { Location = new Point(16, 782), Size = new Size(350, 22), ForeColor = Metin, AutoEllipsis = true };
+            lblDurum = new Label { Location = new Point(374, 750), Size = new Size(334, 22), ForeColor = Metin, AutoEllipsis = true };
             Controls.Add(lblDurum);
             var btnKisayol = new Button { Text = Dil.T("Masaüstüne kısayol oluştur", "Create desktop shortcut", "Desktop-Verknüpfung"), Location = new Point(374, 776), Size = new Size(220, 32), FlatStyle = FlatStyle.System };
             new ToolTip().SetToolTip(btnKisayol, Dil.T("Masaüstüne \"DHCP\" adlı kısayol koyar. Güncellemeden sonra kısayol yeni sürümü açar.", "Puts a shortcut named \"DHCP\" on the desktop. After an update it opens the new version.", "Legt eine Verknüpfung \"DHCP\" auf den Desktop. Nach einem Update öffnet sie die neue Version."));
@@ -2189,6 +2273,22 @@ namespace Technoscope
             var chkTepsi = new CheckBox { Text = Dil.T("Çarpıya basınca kapanmasın, saatin yanında çalışsın", "Close button keeps it running next to the clock", "Schließen: neben der Uhr weiterlaufen"), Location = new Point(16, 749), AutoSize = true, Checked = Tema.Tepsi };
             chkTepsi.CheckedChanged += (o, e) => { Tema.Tepsi = chkTepsi.Checked; AyarlariKaydet(); };
             Controls.Add(chkTepsi);
+            var chkBaslat = new CheckBox { Text = Dil.T("Windows ile başlat", "Start with Windows", "Mit Windows starten"), Location = new Point(16, 768), AutoSize = true, Checked = !Guncelleme.TestModu() && WindowsBaslat.Acik };
+            bool geriAl = false;
+            chkBaslat.CheckedChanged += (o, e) =>
+            {
+                if (geriAl) return;
+                try { WindowsBaslat.Ayarla(chkBaslat.Checked); }
+                catch (Exception ex)
+                {
+                    geriAl = true; chkBaslat.Checked = !chkBaslat.Checked; geriAl = false;
+                    MessageBox.Show(this, Dil.T("Ayarlanamadı:\n", "Could not set:\n", "Konnte nicht eingestellt werden:\n") + ex.Message, Baslik, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                }
+            };
+            Controls.Add(chkBaslat);
+            var chkSaat = new CheckBox { Text = Dil.T("Windows açılışında saatin yanında başlasın", "At Windows start, stay next to the clock", "Beim Windows-Start neben der Uhr starten"), Location = new Point(16, 787), AutoSize = true, Checked = Tema.AcilisTepsi };
+            chkSaat.CheckedChanged += (o, e) => { Tema.AcilisTepsi = chkSaat.Checked; AyarlariKaydet(); };
+            Controls.Add(chkSaat);
 
             FormClosing += Kapaniyor;
             FormClosed += (o, e) => { TepsiKaldir(); if (gosterSaat != null) gosterSaat.Dispose(); };
@@ -2201,9 +2301,28 @@ namespace Technoscope
         // ---- Saatin yanı ----
         NotifyIcon tepsi; System.Windows.Forms.Timer gosterSaat; bool cikiliyor;
 
+        // Windows açılışında: pencere hiç gösterilmeden yalnız saatin yanındaki simge
+        protected override void SetVisibleCore(bool value)
+        {
+            if (value && Program.Acilista)
+            {
+                Program.Acilista = false;
+                if (!IsHandleCreated) CreateHandle();
+                TepsiSimgesi();
+                value = false;
+            }
+            base.SetVisibleCore(value);
+        }
+
         void TepsiyeKucult()
         {
             AyarlariKaydet();
+            TepsiSimgesi();
+            Hide();
+        }
+
+        void TepsiSimgesi()
+        {
             if (tepsi == null)
             {
                 var menu = new ContextMenuStrip();
@@ -2212,7 +2331,6 @@ namespace Technoscope
                 tepsi = new NotifyIcon { Icon = Icon ?? SystemIcons.Application, Text = KisaAd, ContextMenuStrip = menu, Visible = true };
                 tepsi.MouseClick += (o, e) => { if (e.Button == MouseButtons.Left) AnaGoster(); };
             }
-            Hide();
         }
 
         void TepsiKaldir()
@@ -2315,7 +2433,7 @@ namespace Technoscope
             try
             {
                 Directory.CreateDirectory(Path.GetDirectoryName(AyarDosyasi));
-                var satir = new List<string> { "AYAR|dil|" + Dil.Kodlar[Dil.K], Tema.AyarSatiri(), "AYAR|tepsi|" + (Tema.Tepsi ? 1 : 0) };
+                var satir = new List<string> { "AYAR|dil|" + Dil.Kodlar[Dil.K], Tema.AyarSatiri(), "AYAR|tepsi|" + (Tema.Tepsi ? 1 : 0), "AYAR|acilis|" + (Tema.AcilisTepsi ? 1 : 0) };
                 foreach (var p in paneller) satir.AddRange(p.AyarSatirlari());
                 File.WriteAllLines(AyarDosyasi, satir, Encoding.UTF8);
             }

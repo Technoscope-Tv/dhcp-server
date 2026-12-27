@@ -89,6 +89,7 @@ Program açılışta internetten yeni sürüm olup olmadığına bir kez bakar. 
 - Alttaki **Masaüstüne kısayol oluştur** düğmesi masaüstüne **DHCP** adlı kısayol koyar. Program güncellenince kısayol da yeni sürüme geçer.
 - **Çarpıya basınca kapanmasın, saatin yanında çalışsın** kutusu işaretliyse pencereyi çarpıyla kapatınca program saatin yanında çalışmaya devam eder. Simgeye tıklayınca pencere gelir, sağ tıkta **Çıkış** vardır.
 - Program ikinci kez açılmaz; açık olan pencere öne gelir.
+- **Windows ile başlat** işaretliyse program Windows oturumu açılınca başlar (izin sorusu çıkmaz). **Windows açılışında saatin yanında başlasın** da işaretliyse pencere açılmadan saatin yanında bekler. DHCP dağıtımı kendiliğinden başlamaz; **Başlat**a siz basarsınız.
 
 ## Sorun giderme {#sorunlar}
 

@@ -89,6 +89,7 @@ When it starts, the program checks once on the internet whether a new version ex
 - **Create desktop shortcut** at the bottom puts a shortcut named **DHCP** on your desktop. When the program is updated, the shortcut follows the new version.
 - With **Close button keeps it running next to the clock** ticked, closing the window leaves the program running next to the clock. Click the icon to bring it back; right-click for **Exit**.
 - The program does not open twice; the running window comes to the front.
+- **Start with Windows** runs the program when you sign in (without the permission prompt). With **At Windows start, stay next to the clock** also ticked, it waits next to the clock without opening the window. DHCP does not start by itself; you press **Start**.
 
 ## Troubleshooting {#sorunlar}
 

@@ -89,6 +89,7 @@ Beim Start prüft das Programm einmal im Internet, ob es eine neue Version gibt.
 - **Desktop-Verknüpfung** unten legt eine Verknüpfung **DHCP** auf den Desktop. Bei einem Update wird sie auf die neue Version umgestellt.
 - Ist **Schließen: neben der Uhr weiterlaufen** angehakt, läuft das Programm nach dem Schließen neben der Uhr weiter. Ein Klick auf das Symbol holt das Fenster zurück; Rechtsklick für **Beenden**.
 - Das Programm öffnet sich nicht zweimal; das offene Fenster kommt nach vorne.
+- **Mit Windows starten** startet das Programm bei der Anmeldung (ohne Rückfrage). Ist zusätzlich **Beim Windows-Start neben der Uhr starten** angehakt, wartet es neben der Uhr, ohne das Fenster zu öffnen. DHCP startet nicht von selbst; Sie drücken **Starten**.
 
 ## Fehlerbehebung {#sorunlar}
 
